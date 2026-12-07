@@ -1,0 +1,25 @@
+# ===== 真实业务数据：绝对不要提交 =====
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+统计表*
+台账*
+物料历史价格*
+
+# ===== 历史备份快照 =====
+*_备份_*
+*_backup_*
+*暂存*
+*.json
+
+# ===== 系统与编辑器 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+.venv*/
+__pycache__/
+*.pyc
+.vscode/
+.idea/

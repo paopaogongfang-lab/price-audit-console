@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物料历史价格库 · 数据审核台</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">价</div>
+      <div class="brand-text">
+        <b>物料历史价格库</b>
+        <span>DATA AUDIT CONSOLE</span>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#" class="on" data-view="audit">数据审核</a>
+      <a href="#" data-view="records" style="display:none">提交汇总</a>
+      <a href="#" data-view="standard">填报口径</a>
+    </nav>
+    <div class="topbar-right" id="topbarRight">
+      <button class="btn sm ghost-light" id="btnLogin" style="display:none">登录查看汇总</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ================= 数据审核 ================= -->
+  <section class="view on" id="view-audit">
+
+    <div class="hero">
+      <h1>上传统计表，30 秒拿到审核结论</h1>
+      <p>按范本格式标准自动校验，直接告诉你哪一行、哪一列有问题，以及该怎么改。文件在你自己浏览器里解析，原始数据不出本机。</p>
+      <div class="badge-row">
+        <span class="pill">校验规则 <b id="ruleCount">30 条</b></span>
+        <span class="pill">字段识别 <b>12 列自动匹配</b></span>
+        <span class="pill">输出 <b>标注版 Excel + 整改指引</b></span>
+      </div>
+    </div>
+
+    <!-- 上传 -->
+    <div id="panelUpload">
+      <div class="upload-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>1 · 上传统计表</h2>
+            <span class="sub">支持 .xlsx / .xls，多个页签会一并校验</span>
+          </div>
+          <div class="card-body">
+            <div class="dropzone" id="dropzone">
+              <div class="dz-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 5 17 10"/>
+                  <line x1="12" y1="5" x2="12" y2="16"/>
+                </svg>
+              </div>
+              <div class="dz-title">把 Excel 拖到这里，或点击选择文件</div>
+              <div class="dz-sub">只在本机读取，不会上传到任何服务器 · <b>点此下载标准模板</b></div>
+              <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none">
+            </div>
+            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn sm" onclick="downloadTemplate()">下载标准填报模板</button>
+              <button class="btn sm" onclick="switchView('standard')">查看填报口径</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>2 · 填写提交信息</h2></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field full">
+                <label>事业部 / 单位<span class="req">*</span></label>
+                <div class="combo" id="fDivisionCombo">
+                  <input id="fDivision" placeholder="点击选择，或直接输入单位名称" autocomplete="off">
+                  <span class="combo-arrow" id="fDivisionBtn" aria-label="展开候选单位"></span>
+                  <div class="combo-list hide" id="fDivisionList"></div>
+                </div>
+              </div>
+              <div class="field full">
+                <label>项目名称</label>
+                <input id="fProject" placeholder="工程全称，例：PJZK-20250101-01  示例市轨道交通A线机电设备采购项目">
+              </div>
+              <div class="field">
+                <label>提交人</label>
+                <input id="fSubmitter" placeholder="姓名">
+              </div>
+              <div class="field">
+                <label>联系方式</label>
+                <input id="fContact" placeholder="手机 / 企业微信">
+              </div>
+            </div>
+            <div class="hint" style="font-size:11.5px;color:var(--c-text-3);margin-top:12px;line-height:1.55">
+              提交信息用于经营部归集和退回沟通，只填单位也能出审核结论。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 进度 -->
+    <div class="card hide" id="panelProgress">
+      <div class="progress-card">
+        <div class="spinner"></div>
+        <div class="progress-text" id="progressText">正在解析表格…</div>
+        <div class="progress-sub" id="progressSub"></div>
+      </div>
+    </div>
+
+    <!-- 结果 -->
+    <div id="panelResult" class="hide"></div>
+  </section>
+
+  <!-- ================= 提交汇总 ================= -->
+  <section class="view" id="view-records">
+    <div class="hero">
+      <h1>各事业部提交汇总</h1>
+      <p>经营部登录后可见全部提交记录，用于跟踪各单位的报送进度、整改情况和数据质量。</p>
+    </div>
+    <div id="recordsBody"></div>
+  </section>
+
+  <!-- ================= 填报口径 ================= -->
+  <section class="view" id="view-standard">
+    <div class="hero">
+      <h1>填报口径与审核标准</h1>
+      <p>审核台执行的每一条规则都来自这套口径。照着填，一次就能过。</p>
+    </div>
+    <div id="standardBody"></div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  物料历史价格库 · 数据审核台 &nbsp;|&nbsp; 经营部
+</footer>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">提示</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="assets/rules.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/export_xlsx.js"></script>
+<script src="assets/cloud.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
