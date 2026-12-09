@@ -1,16 +1,27 @@
 # 数据审核校验台 · 前端演示版
 
-> 同系列项目：[物料历史价格库](https://github.com/paopaogongfang-lab/material-price-library) · **数据审核校验台**
+> 同系列项目：[物料历史价格库](https://github.com/paopaogongfang-lab/material-price-library)（存数据） · **数据审核校验台**（管数据质量）
+
+<p>
+  <img alt="纯前端" src="https://img.shields.io/badge/纯前端-零上传-blue">
+  <img alt="规则" src="https://img.shields.io/badge/审核规则-30%20条-green">
+  <img alt="速度" src="https://img.shields.io/badge/单表审核-30%20秒-orange">
+  <img alt="许可" src="https://img.shields.io/badge/许可-学习交流-lightgrey">
+</p>
 
 ![界面预览](assets/screenshot.png)
 
 各事业部上传统计表，**30 条规则自动审核，30 秒出结论**。文件在你自己的浏览器里解析，不上传任何服务器。
 
-<p>
-  <img alt="纯前端" src="https://img.shields.io/badge/纯前端-零上传-blue">
-  <img alt="规则" src="https://img.shields.io/badge/审核规则-30%20条-green">
-  <img alt="许可" src="https://img.shields.io/badge/许可-学习交流-lightgrey">
-</p>
+## 它在整条链路里做什么
+
+```
+标准填报模板  →  各事业部填报  →  【审核校验台】  →  合格的表进价格库
+                                    ↑
+                        列识别 · 30 条规则 · 健康分 · 整改建议
+```
+
+物料价格库解决"数据查得到"，本工具解决"数据进得来且干净"。没有这道闸门，一条零价、一条总价误填就会污染整类物料的基准价。
 
 ## 为什么需要这个
 
@@ -61,6 +72,12 @@ python -m http.server 8000
 
 然后选一个 Excel（或点「下载标准填报模板」拿模板改）拖进上传区即可。
 
+## 已知局限
+
+- 只判**格式与口径**，不判价格是否合理 —— 价格合理性靠人工判断与历史成交价横向比对（这一步交给[物料历史价格库](https://github.com/paopaogongfang-lab/material-price-library)）
+- 只做**单表校验**，不做跨项目汇总（公开版已移除云端汇总，见下节）
+- 规则是硬编码的行业经验，新增场景需要改 `assets/rules.js`
+
 ## 关于云端汇总（本演示版已移除）
 
 原始版本支持把审核结论提交到云端汇总表，经营部登录后可查看各单位报送进度。**公开版已移除该配置**，原因很直接：
@@ -90,7 +107,8 @@ python -m http.server 8000
 │   ├── engine.js           # 审核引擎：列识别、规则判定、健康分
 │   ├── app.js              # 交互逻辑：上传、渲染、导出、诊断
 │   ├── export_xlsx.js      # 标注版与模板导出
-│   └── cloud.js            # 云端汇总封装（演示版未配置）
+│   ├── cloud.js            # 云端汇总封装（演示版未配置）
+│   └── screenshot.png      # README 预览图
 └── vendor/
     └── xlsx.full.min.js    # SheetJS，表格解析
 ```
